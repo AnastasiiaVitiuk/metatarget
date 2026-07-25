@@ -14,15 +14,16 @@ import {
 import { cn } from "@/lib/utils"
 import { Rotate3d, Pause, Play } from "lucide-react"
 
-type Representation = "ribbon" | "spheres" | "sticks"
+type Representation = "cartoon" | "sticks" | "spheres" | "surface"
 
 const REPRESENTATIONS: { id: Representation; label: string }[] = [
-  { id: "ribbon", label: "Ribbon" },
-  { id: "spheres", label: "Space-filling" },
-  { id: "sticks", label: "Ball & stick" },
+  { id: "cartoon", label: "Cartoon" },
+  { id: "sticks", label: "Sticks" },
+  { id: "spheres", label: "Spheres" },
+  { id: "surface", label: "Surface" },
 ]
 
-const ACTIVE_COLOR = "#ff7ab8"
+const ACTIVE_COLOR = "#ff2d7a"
 
 function Bond({ a, b, color }: { a: Residue; b: Residue; color: string }) {
   const { position, quaternion, length } = useMemo(() => {
@@ -75,22 +76,54 @@ function Scene({
 
   function colorFor(r: Residue) {
     if (r.active) return ACTIVE_COLOR
-    return representation === "ribbon" ? SS_COLOR[r.ss] : AA_CLASS_COLOR[r.aa.klass]
+    return representation === "cartoon" ? SS_COLOR[r.ss] : AA_CLASS_COLOR[r.aa.klass]
   }
 
-  const beadRadius = representation === "spheres" ? 1.15 : representation === "sticks" ? 0.45 : 0.32
+  const beadRadius =
+    representation === "surface"
+      ? 2.15
+      : representation === "spheres"
+        ? 1.15
+        : representation === "sticks"
+          ? 0.45
+          : 0.32
+
+  const isSurface = representation === "surface"
 
   return (
     <>
-      <ambientLight intensity={0.7} />
-      <directionalLight position={[10, 12, 8]} intensity={1.1} />
-      <directionalLight position={[-8, -6, -10]} intensity={0.4} color="#b58bff" />
+      <ambientLight intensity={0.85} />
+      <directionalLight position={[10, 12, 8]} intensity={1.05} />
+      <directionalLight position={[-8, -6, -10]} intensity={0.35} color="#8ab4ff" />
 
-      {representation === "ribbon" && <Ribbon residues={residues} />}
+      {representation === "cartoon" && <Ribbon residues={residues} />}
+
+      {/* Faint backbone hint inside the molecular surface */}
+      {isSurface && (
+        <mesh>
+          <primitive
+            object={
+              new THREE.TubeGeometry(
+                new THREE.CatmullRomCurve3(
+                  residues.map((r) => new THREE.Vector3(...r.pos)),
+                  false,
+                  "catmullrom",
+                  0.5,
+                ),
+                Math.max(16, residues.length * 4),
+                0.3,
+                8,
+                false,
+              )
+            }
+          />
+          <meshStandardMaterial color="#c9c4d2" roughness={0.6} />
+        </mesh>
+      )}
 
       {representation === "sticks" &&
         residues.slice(0, -1).map((r, i) => (
-          <Bond key={`b${i}`} a={r} b={residues[i + 1]} color="#6b6577" />
+          <Bond key={`b${i}`} a={r} b={residues[i + 1]} color="#8b8794" />
         ))}
 
       {/* Per-residue beads: always rendered so hover works in every mode */}
@@ -113,15 +146,15 @@ function Scene({
               onHover(null)
             }}
           >
-            <sphereGeometry args={[radius, 16, 16]} />
+            <sphereGeometry args={[radius, isSurface ? 24 : 16, isSurface ? 24 : 16]} />
             <meshStandardMaterial
               color={colorFor(r)}
               emissive={r.active ? ACTIVE_COLOR : isHover ? "#ffffff" : "#000000"}
               emissiveIntensity={r.active ? 0.5 : isHover ? 0.4 : 0}
-              roughness={0.4}
-              metalness={0.15}
-              transparent={Boolean(r.active && representation === "ribbon")}
-              opacity={r.active && representation === "ribbon" ? 0.55 : 1}
+              roughness={isSurface ? 0.7 : 0.4}
+              metalness={isSurface ? 0.05 : 0.15}
+              transparent={Boolean((r.active && representation === "cartoon") || isSurface)}
+              opacity={r.active && representation === "cartoon" ? 0.55 : isSurface ? 0.92 : 1}
             />
             {isHover && (
               <Html distanceFactor={22} position={[0, radius + 0.6, 0]} center>
@@ -155,7 +188,7 @@ function Scene({
 }
 
 export function ProteinViewer({ target }: { target: Target }) {
-  const [representation, setRepresentation] = useState<Representation>("ribbon")
+  const [representation, setRepresentation] = useState<Representation>("cartoon")
   const [autoRotate, setAutoRotate] = useState(true)
   const [hovered, setHovered] = useState<Residue | null>(null)
 
@@ -192,9 +225,9 @@ export function ProteinViewer({ target }: { target: Target }) {
         </button>
       </div>
 
-      <div className="relative h-96 w-full overflow-hidden rounded-lg border border-border bg-[#161419] md:h-[30rem]">
+      <div className="relative h-96 w-full overflow-hidden rounded-lg border border-border bg-[#f5f5f7] md:h-[30rem]">
         <Canvas camera={{ position: [0, 0, 24], fov: 45 }} dpr={[1, 2]}>
-          <color attach="background" args={["#161419"]} />
+          <color attach="background" args={["#f5f5f7"]} />
           <Scene
             residues={residues}
             representation={representation}
@@ -218,7 +251,7 @@ export function ProteinViewer({ target }: { target: Target }) {
       {/* Legend + hovered readout */}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-muted-foreground">
-          {representation === "ribbon" ? (
+          {representation === "cartoon" ? (
             <>
               <Legend color={SS_COLOR.helix} label="α-helix" />
               <Legend color={SS_COLOR.sheet} label="β-sheet" />

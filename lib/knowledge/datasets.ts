@@ -667,7 +667,7 @@ const mash: DiseaseDataset = {
       knownDrugs: [
         { name: "Resmetirom", chemblId: "CHEMBL4650319", phase: "Approved", moa: "THR-β agonist", status: "approved" },
       ],
-      compensatoryRisk: "Low — validated; central hypothyroid-axis compensation is monitorable.",
+      compensatoryRisk: "Low ��� validated; central hypothyroid-axis compensation is monitorable.",
       structure: {
         pdb: "3IMY",
         fold: "receptor",
@@ -849,7 +849,50 @@ const mash: DiseaseDataset = {
   },
 }
 
-export const DATASETS: DiseaseDataset[] = [mitochondrialDisease, type2Diabetes, mash]
+import { phenylketonuria, msud } from "@/lib/knowledge/aminoacid-diseases"
+
+export const DATASETS: DiseaseDataset[] = [
+  mitochondrialDisease,
+  phenylketonuria,
+  type2Diabetes,
+  mash,
+  msud,
+]
+
+export interface DiseaseCatalogEntry {
+  key: string
+  disease: string
+  exampleQuery: string
+  blurb: string
+  targetCount: number
+  topGenes: string[]
+}
+
+/** Summary catalog used by the dashboard quick-start cards. */
+export function diseaseCatalog(): DiseaseCatalogEntry[] {
+  const examples: Record<string, string> = {
+    "mitochondrial-disease": "Restore OXPHOS in primary mitochondrial dysfunction",
+    phenylketonuria: "Find druggable targets for Phenylketonuria (PKU)",
+    "type-2-diabetes": "Rank targets for Type 2 Diabetes glycemic control",
+    mash: "Reduce hepatic fat in MASH / NAFLD via lipogenesis",
+    msud: "Prioritize targets for Maple Syrup Urine Disease (MSUD)",
+  }
+  const blurbs: Record<string, string> = {
+    "mitochondrial-disease": "NAD+ salvage, biogenesis and mitophagy to rebuild respiratory-chain capacity.",
+    phenylketonuria: "PAH proteostasis, BH4 cofactor supply and brain phenylalanine transport.",
+    "type-2-diabetes": "Incretin, renal glucose handling and hepatic insulin sensitivity nodes.",
+    mash: "De novo lipogenesis, β-oxidation and fibro-inflammatory signaling.",
+    msud: "The BCKDH phospho-switch (BCKDK/PPM1K) and branched-chain transport.",
+  }
+  return DATASETS.map((ds) => ({
+    key: ds.key,
+    disease: ds.disease,
+    exampleQuery: examples[ds.key] ?? ds.disease,
+    blurb: blurbs[ds.key] ?? ds.diseaseContext.slice(0, 120),
+    targetCount: ds.targets.length,
+    topGenes: ds.targets.slice(0, 4).map((t) => t.gene),
+  }))
+}
 
 export function matchDataset(query: string): { dataset: DiseaseDataset; matched: boolean } {
   const q = query.toLowerCase()

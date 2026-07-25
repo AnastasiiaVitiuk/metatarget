@@ -4,7 +4,6 @@ import { useState, useCallback, useEffect, useMemo } from "react"
 import type { AnalysisResult, Target } from "@/lib/types"
 import { type LabData, reprioritize, hasAnyLabData } from "@/lib/prioritization"
 import { buildReport } from "@/lib/report"
-import { SearchPanel } from "@/components/search-panel"
 import { AgentPipeline } from "@/components/agent-pipeline"
 import { TargetList } from "@/components/target-list"
 import { TargetDetail } from "@/components/target-detail"
@@ -12,6 +11,7 @@ import { PathwayGraphView } from "@/components/pathway-graph"
 import { ChatPanel } from "@/components/chat-panel"
 import { LabDataPanel } from "@/components/lab-data-panel"
 import { ReportDialog } from "@/components/report-dialog"
+import { HomeDashboard } from "@/components/home-dashboard"
 import { AppHeader } from "@/components/app-header"
 import { getSessionId } from "@/lib/session"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
@@ -108,12 +108,12 @@ export function Workspace() {
 
   return (
     <div className="flex min-h-screen flex-col bg-background">
-      <AppHeader onReset={result ? reset : undefined} />
+      <AppHeader onHome={reset} onReset={phase !== "idle" || result ? reset : undefined} />
 
       <main className="mx-auto flex w-full max-w-[1600px] flex-1 flex-col gap-6 px-4 py-6 md:px-6">
         {phase === "idle" && !result && (
-          <section className="flex flex-1 flex-col justify-center py-8">
-            <SearchPanel onSubmit={runAnalysis} loading={false} />
+          <section className="flex flex-1 flex-col">
+            <HomeDashboard onSubmit={runAnalysis} sessionId={sessionId} />
             {error && (
               <p className="mt-4 flex items-center gap-2 text-sm text-destructive" role="alert">
                 <AlertTriangle className="h-4 w-4" />

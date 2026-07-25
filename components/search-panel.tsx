@@ -9,8 +9,9 @@ import { SourceBadge } from "@/components/source-badge"
 
 const EXAMPLES = [
   "Restore OXPHOS in primary mitochondrial dysfunction",
+  "Find druggable targets for Phenylketonuria (PKU)",
   "Rank targets for Type 2 Diabetes glycemic control",
-  "Reduce hepatic fat in MASH / NAFLD via lipogenesis",
+  "Prioritize targets for Maple Syrup Urine Disease (MSUD)",
 ]
 
 export function SearchPanel({
