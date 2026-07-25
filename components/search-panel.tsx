@@ -8,9 +8,9 @@ import { ALL_SOURCES } from "@/lib/sources"
 import { SourceBadge } from "@/components/source-badge"
 
 const EXAMPLES = [
-  "Find druggable targets for KRAS-driven pancreatic cancer",
+  "Restore OXPHOS in primary mitochondrial dysfunction",
   "Rank targets for Type 2 Diabetes glycemic control",
-  "Which targets modulate amyloid and tau in Alzheimer's?",
+  "Reduce hepatic fat in MASH / NAFLD via lipogenesis",
 ]
 
 export function SearchPanel({
@@ -47,7 +47,7 @@ export function SearchPanel({
           <input
             value={value}
             onChange={(e) => setValue(e.target.value)}
-            placeholder="e.g. druggable targets for pancreatic cancer glycolysis"
+            placeholder="e.g. druggable targets to restore mitochondrial OXPHOS"
             className="h-12 w-full rounded-lg border border-border bg-card pl-10 pr-32 text-sm outline-none ring-primary/40 transition focus:ring-2"
             disabled={loading}
           />

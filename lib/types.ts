@@ -47,6 +47,27 @@ export interface ReasoningFactor {
   detail: string
 }
 
+export type ProteinFold = "kinase" | "gpcr" | "transporter" | "enzyme" | "receptor"
+
+export interface ActiveSiteResidue {
+  /** 1-based residue position within the rendered model */
+  pos: number
+  /** three-letter amino acid code, e.g. "His" */
+  residue: string
+  /** functional label, e.g. "Catalytic base" */
+  label: string
+}
+
+export interface ProteinStructure {
+  /** representative PDB accession (illustrative) */
+  pdb: string
+  fold: ProteinFold
+  /** number of residues to render in the 3D model */
+  length: number
+  /** annotated functional residues highlighted in the viewer */
+  activeSites: ActiveSiteResidue[]
+}
+
 export interface Target {
   gene: string
   protein: string
@@ -65,6 +86,7 @@ export interface Target {
   evidence: EvidenceItem[]
   knownDrugs: KnownDrug[]
   compensatoryRisk: string
+  structure: ProteinStructure
 }
 
 export interface GraphNode {
