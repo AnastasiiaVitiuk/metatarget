@@ -1,23 +1,36 @@
 "use client"
 
-import { Hexagon, RotateCcw } from "lucide-react"
+import { Atom, RotateCcw } from "lucide-react"
 import { Button } from "@/components/ui/button"
 
-export function AppHeader({ onReset }: { onReset?: () => void }) {
+export function AppHeader({
+  onHome,
+  onReset,
+}: {
+  onHome?: () => void
+  onReset?: () => void
+}) {
   return (
-    <header className="sticky top-0 z-20 border-b border-border bg-background/80 backdrop-blur">
+    <header className="sticky top-0 z-20 border-b border-border bg-background/80 backdrop-blur-xl">
       <div className="mx-auto flex max-w-[1600px] items-center gap-3 px-4 py-3 md:px-6">
-        <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/15 text-primary">
-          <Hexagon className="h-5 w-5" />
-        </div>
-        <div className="flex flex-col leading-tight">
-          <span className="text-sm font-semibold tracking-tight">Helix</span>
-          <span className="text-[11px] text-muted-foreground">Multi-agent target discovery</span>
-        </div>
+        <button
+          type="button"
+          onClick={onHome}
+          className="group flex items-center gap-2.5 rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          aria-label="MetaTarget home"
+        >
+          <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-primary text-primary-foreground transition-transform group-hover:scale-105">
+            <Atom className="h-5 w-5" />
+          </span>
+          <span className="flex flex-col items-start leading-tight">
+            <span className="text-[15px] font-semibold tracking-tight">MetaTarget</span>
+            <span className="text-[11px] text-muted-foreground">Multi-agent target discovery</span>
+          </span>
+        </button>
         <div className="ml-auto flex items-center gap-2">
-          <span className="hidden items-center gap-1.5 rounded-full border border-border bg-secondary/40 px-2.5 py-1 text-[11px] text-muted-foreground sm:inline-flex">
+          <span className="hidden items-center gap-1.5 rounded-full border border-border bg-secondary px-2.5 py-1 text-[11px] text-muted-foreground sm:inline-flex">
             <span className="h-1.5 w-1.5 rounded-full bg-primary" />
-            GPT-5.5 reasoning
+            AI reasoning engine
           </span>
           {onReset && (
             <Button variant="outline" size="sm" onClick={onReset} className="gap-1.5 bg-transparent">

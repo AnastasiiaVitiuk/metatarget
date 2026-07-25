@@ -71,7 +71,7 @@ export function ChatPanel({
     <div className="flex h-full flex-col rounded-xl border border-border bg-card/60">
       <div className="flex items-center gap-2 border-b border-border px-4 py-3">
         <MessageSquare className="h-4 w-4 text-primary" />
-        <h2 className="text-sm font-semibold">Ask Helix</h2>
+        <h2 className="text-sm font-semibold">Ask MetaTarget</h2>
         {activeTarget && (
           <span className="ml-auto rounded-md border border-border bg-secondary/50 px-2 py-0.5 font-mono text-[11px] text-muted-foreground">
             {activeTarget.gene}

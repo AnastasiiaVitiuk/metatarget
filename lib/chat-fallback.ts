@@ -7,9 +7,9 @@ interface ChatContext {
 }
 
 /**
- * Deterministic, context-grounded answer used when the AI Gateway is
- * unavailable (e.g. no credits on the account). It keeps the chat useful and
- * honest rather than returning an empty stream.
+ * Deterministic, context-grounded answer used when the chat model is
+ * unavailable (e.g. OPENAI_API_KEY not set or a request fails). It keeps the
+ * chat useful and honest rather than returning an empty stream.
  */
 export function fallbackAnswer(question: string, ctx?: ChatContext): string {
   const q = question.toLowerCase()
@@ -18,7 +18,7 @@ export function fallbackAnswer(question: string, ctx?: ChatContext): string {
   const others = (ctx?.targetGenes ?? []).filter((g) => g !== gene)
 
   const notice =
-    "Note: live GPT-5.5 reasoning is currently disabled (the AI Gateway needs billing enabled), so this is a grounded summary from the analysis context rather than a generated answer.\n\n"
+    "Note: the live model is currently unavailable (set OPENAI_API_KEY to enable it), so this is a grounded summary from the analysis context rather than a generated answer.\n\n"
 
   // Experiment design
   if (/(crispr|knockout|experiment|assay|validate|knockdown)/.test(q)) {
@@ -63,6 +63,6 @@ export function fallbackAnswer(question: string, ctx?: ChatContext): string {
     (ctx?.targetSummary
       ? `${gene}: ${ctx.targetSummary} `
       : `For ${disease}, the pipeline prioritized targets at rate-limiting, disease-driving nodes. `) +
-    `Open the Target dossier for the mechanism, pathway membership (Reactome/KEGG/Human-GEM), OpenTargets association, PubMed evidence and ChEMBL modulators, and the Pathway map for the systems-level view. Enable AI Gateway billing to get live GPT-5.5 reasoning on this question.`
+    `Open the Target dossier for the mechanism, pathway membership (Reactome/KEGG/Human-GEM), OpenTargets association, PubMed evidence and ChEMBL modulators, and the Pathway map for the systems-level view. Set OPENAI_API_KEY to get a live model answer on this question.`
   )
 }

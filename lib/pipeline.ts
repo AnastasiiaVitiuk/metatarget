@@ -1,8 +1,7 @@
 import { generateText } from "ai"
 import type { AgentStage, AnalysisResult } from "@/lib/types"
 import { matchDataset } from "@/lib/knowledge/datasets"
-
-export const MODEL = "openai/gpt-5.5"
+import { reasoningModel } from "@/lib/models"
 
 function buildStages(disease: string, matched: boolean, targetGenes: string[]): AgentStage[] {
   return [
@@ -66,7 +65,7 @@ Write 2 short paragraphs (no headings, no bullet lists). Paragraph 1: why ${top.
 
   try {
     const { text } = await generateText({
-      model: MODEL,
+      model: reasoningModel(),
       prompt,
     })
     if (text?.trim()) return text.trim()

@@ -5,7 +5,7 @@ import {
   createUIMessageStreamResponse,
   type UIMessage,
 } from "ai"
-import { MODEL } from "@/lib/pipeline"
+import { chatModel } from "@/lib/models"
 import { fallbackAnswer } from "@/lib/chat-fallback"
 
 export const maxDuration = 60
@@ -41,7 +41,7 @@ export async function POST(req: Request) {
       ? `Ranked candidate targets in view: ${context.targetGenes.join(", ")}.`
       : ""
 
-  const system = `You are Helix, the reasoning assistant of a multi-agent drug-target discovery platform.
+  const system = `You are MetaTarget, the reasoning assistant of a multi-agent drug-target discovery platform.
 Your knowledge is grounded in Reactome, KEGG, OpenTargets, UniProt, Human-GEM, PubMed and ChEMBL.
 
 Current analysis context:
@@ -65,7 +65,7 @@ Guidelines:
   let modelFailed = false
 
   const result = streamText({
-    model: MODEL,
+    model: chatModel(),
     system,
     messages: modelMessages,
     onError: ({ error }) => {
