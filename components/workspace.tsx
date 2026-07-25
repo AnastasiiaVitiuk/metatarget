@@ -1,17 +1,22 @@
 "use client"
 
-import { useState, useCallback, useEffect } from "react"
+import { useState, useCallback, useEffect, useMemo } from "react"
 import type { AnalysisResult, Target } from "@/lib/types"
+import { type LabData, reprioritize, hasAnyLabData } from "@/lib/prioritization"
+import { buildReport } from "@/lib/report"
 import { SearchPanel } from "@/components/search-panel"
 import { AgentPipeline } from "@/components/agent-pipeline"
 import { TargetList } from "@/components/target-list"
 import { TargetDetail } from "@/components/target-detail"
 import { PathwayGraphView } from "@/components/pathway-graph"
 import { ChatPanel } from "@/components/chat-panel"
+import { LabDataPanel } from "@/components/lab-data-panel"
+import { ReportDialog } from "@/components/report-dialog"
 import { AppHeader } from "@/components/app-header"
 import { getSessionId } from "@/lib/session"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { AlertTriangle } from "lucide-react"
+import { Button } from "@/components/ui/button"
+import { AlertTriangle, FileText } from "lucide-react"
 
 type Phase = "idle" | "running" | "complete"
 
@@ -22,9 +27,30 @@ export function Workspace() {
   const [error, setError] = useState<string | null>(null)
   const [sessionId, setSessionId] = useState("")
 
+  // Proprietary lab data + reprioritization
+  const [lab, setLab] = useState<LabData>({})
+  const [labWeight, setLabWeight] = useState(0.6)
+  const [labApplied, setLabApplied] = useState(false)
+
+  // Report
+  const [reportOpen, setReportOpen] = useState(false)
+
   useEffect(() => {
     setSessionId(getSessionId())
   }, [])
+
+  // Reprioritized ranking (only when the user has applied lab data).
+  const ranked = useMemo(() => {
+    if (!result) return undefined
+    if (!labApplied || !hasAnyLabData(lab)) return undefined
+    return reprioritize(result.targets, lab, labWeight)
+  }, [result, lab, labApplied, labWeight])
+
+  // Ordered targets (respect reprioritization for selection defaults).
+  const orderedGenes = useMemo(
+    () => (ranked ? ranked.map((r) => r.target.gene) : (result?.targets.map((t) => t.gene) ?? [])),
+    [ranked, result],
+  )
 
   const activeTarget: Target | null =
     result?.targets.find((t) => t.gene === selectedGene) ?? result?.targets[0] ?? null
@@ -35,10 +61,10 @@ export function Workspace() {
       setError(null)
       setResult(null)
       setSelectedGene("")
+      setLab({})
+      setLabApplied(false)
 
-      // Minimum visible pipeline animation time.
       const started = Date.now()
-
       try {
         const res = await fetch("/api/analyze", {
           method: "POST",
@@ -67,7 +93,18 @@ export function Workspace() {
     setResult(null)
     setSelectedGene("")
     setError(null)
+    setLab({})
+    setLabApplied(false)
   }
+
+  // Report content built from the current (possibly reprioritized) ranking.
+  const reportData = useMemo(() => {
+    if (!result) return null
+    const rows =
+      ranked ??
+      reprioritize(result.targets, {}, 0) // base ranking wrapped as RankedTarget[]
+    return buildReport(result, rows, lab, labApplied)
+  }, [result, ranked, lab, labApplied])
 
   return (
     <div className="flex min-h-screen flex-col bg-background">
@@ -96,10 +133,21 @@ export function Workspace() {
 
         {phase === "complete" && result && (
           <div className="grid flex-1 grid-cols-1 gap-6 lg:grid-cols-[340px_minmax(0,1fr)_360px] xl:grid-cols-[360px_minmax(0,1fr)_400px]">
-            {/* Left: query summary + ranked targets */}
+            {/* Left: query summary + ranked targets + lab data */}
             <div className="flex min-w-0 flex-col gap-4">
               <div className="rounded-xl border border-border bg-card/60 p-4">
-                <p className="text-[10px] uppercase tracking-wider text-muted-foreground">Query</p>
+                <div className="flex items-start justify-between gap-2">
+                  <p className="text-[10px] uppercase tracking-wider text-muted-foreground">Query</p>
+                  <Button
+                    size="sm"
+                    variant="secondary"
+                    className="h-7 gap-1.5 px-2 text-xs"
+                    onClick={() => setReportOpen(true)}
+                  >
+                    <FileText className="size-3.5" />
+                    Report
+                  </Button>
+                </div>
                 <p className="mt-1 text-pretty font-medium leading-relaxed">{result.disease}</p>
                 <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
                   {result.diseaseContext}
@@ -111,8 +159,21 @@ export function Workspace() {
                   </p>
                 )}
               </div>
+
+              <LabDataPanel
+                targets={result.targets}
+                lab={lab}
+                weight={labWeight}
+                applied={labApplied}
+                onChange={setLab}
+                onWeightChange={setLabWeight}
+                onApply={() => setLabApplied(true)}
+                onReset={() => setLabApplied(false)}
+              />
+
               <TargetList
                 targets={result.targets}
+                ranked={ranked}
                 selected={activeTarget?.gene ?? ""}
                 onSelect={setSelectedGene}
               />
@@ -153,6 +214,20 @@ export function Workspace() {
           </div>
         )}
       </main>
+
+      {result && reportData && (
+        <ReportDialog
+          open={reportOpen}
+          onOpenChange={setReportOpen}
+          title={reportData.title}
+          content={reportData.content}
+          disease={result.disease}
+          sessionId={sessionId}
+          lab={lab}
+          ranked={ranked ?? reprioritize(result.targets, {}, 0)}
+          orderedGenes={orderedGenes}
+        />
+      )}
     </div>
   )
 }

@@ -120,7 +120,7 @@ function Scene({
               emissiveIntensity={r.active ? 0.5 : isHover ? 0.4 : 0}
               roughness={0.4}
               metalness={0.15}
-              transparent={r.active && representation === "ribbon"}
+              transparent={Boolean(r.active && representation === "ribbon")}
               opacity={r.active && representation === "ribbon" ? 0.55 : 1}
             />
             {isHover && (

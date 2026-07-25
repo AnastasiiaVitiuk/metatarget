@@ -5,7 +5,7 @@ import type { Target } from "@/lib/types"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { SourceBadge } from "@/components/source-badge"
 import { ProteinViewer } from "@/components/protein-viewer"
-import { ExperimentPlan } from "@/components/experiment-plan"
+import { ExperimentPlanView } from "@/components/experiment-plan"
 import { cn } from "@/lib/utils"
 
 const DRUG_STATUS: Record<string, string> = {
@@ -101,7 +101,7 @@ export function TargetDetail({ target }: { target: Target }) {
             Live 3D model of {target.gene} ({target.structure.pdb}). Drag to rotate, scroll to zoom.
             Switch representation and hover the highlighted spheres to inspect catalytic residues.
           </p>
-          <ProteinViewer structure={target.structure} gene={target.gene} />
+          <ProteinViewer target={target} />
         </TabsContent>
 
         {/* Reasoning */}
@@ -210,7 +210,7 @@ export function TargetDetail({ target }: { target: Target }) {
 
         {/* Lab plan */}
         <TabsContent value="experiments" className="mt-3">
-          <ExperimentPlan target={target} />
+          <ExperimentPlanView target={target} />
         </TabsContent>
       </Tabs>
     </div>
