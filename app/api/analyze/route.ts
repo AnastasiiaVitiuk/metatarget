@@ -37,5 +37,5 @@ export async function POST(req: Request) {
     console.log("[v0] supabase unavailable:", (err as Error).message)
   }
 
-  return Response.json({ result })
+  return Response.json(result)
 }
