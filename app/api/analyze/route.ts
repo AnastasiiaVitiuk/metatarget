@@ -15,10 +15,20 @@ export async function POST(req: Request) {
   // Persist the analysis (best-effort; never block the response on storage).
   try {
     const supabase = await createClient()
+    const {
+      data: { user },
+    } = await supabase.auth.getUser()
+
+    if (!user) {
+      // Not signed in — return the analysis without persisting.
+      return Response.json(result)
+    }
+
     const { data, error } = await supabase
       .from("analyses")
       .insert({
-        session_id: sessionId ?? "anonymous",
+        user_id: user.id,
+        session_id: sessionId ?? user.id,
         query,
         disease: result.disease,
         status: "complete",
