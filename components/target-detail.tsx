@@ -4,6 +4,8 @@ import { ShieldCheck, AlertTriangle, FlaskConical, ExternalLink } from "lucide-r
 import type { Target } from "@/lib/types"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { SourceBadge } from "@/components/source-badge"
+import { ProteinViewer } from "@/components/protein-viewer"
+import { ExperimentPlan } from "@/components/experiment-plan"
 import { cn } from "@/lib/utils"
 
 const DRUG_STATUS: Record<string, string> = {
@@ -41,11 +43,13 @@ export function TargetDetail({ target }: { target: Target }) {
       </div>
 
       <Tabs defaultValue="overview" className="w-full">
-        <TabsList className="grid w-full grid-cols-4">
+        <TabsList className="grid w-full grid-cols-3 sm:grid-cols-6">
           <TabsTrigger value="overview">Overview</TabsTrigger>
+          <TabsTrigger value="structure">Structure</TabsTrigger>
           <TabsTrigger value="reasoning">Reasoning</TabsTrigger>
           <TabsTrigger value="evidence">Evidence</TabsTrigger>
           <TabsTrigger value="drugs">Drugs</TabsTrigger>
+          <TabsTrigger value="experiments">Lab plan</TabsTrigger>
         </TabsList>
 
         {/* Overview */}
@@ -89,6 +93,15 @@ export function TargetDetail({ target }: { target: Target }) {
               <p className="mt-0.5 text-sm text-muted-foreground">{target.compensatoryRisk}</p>
             </div>
           </div>
+        </TabsContent>
+
+        {/* Structure */}
+        <TabsContent value="structure" className="mt-3 flex flex-col gap-3">
+          <p className="text-xs text-muted-foreground">
+            Live 3D model of {target.gene} ({target.structure.pdb}). Drag to rotate, scroll to zoom.
+            Switch representation and hover the highlighted spheres to inspect catalytic residues.
+          </p>
+          <ProteinViewer structure={target.structure} gene={target.gene} />
         </TabsContent>
 
         {/* Reasoning */}
@@ -193,6 +206,11 @@ export function TargetDetail({ target }: { target: Target }) {
               </div>
             </div>
           ))}
+        </TabsContent>
+
+        {/* Lab plan */}
+        <TabsContent value="experiments" className="mt-3">
+          <ExperimentPlan target={target} />
         </TabsContent>
       </Tabs>
     </div>
