@@ -23,7 +23,7 @@ export function fallbackAnswer(question: string, ctx?: ChatContext): string {
   // Experiment design
   if (/(crispr|knockout|experiment|assay|validate|knockdown)/.test(q)) {
     return (
-      notice +
+      // notice +
       `To validate ${gene ?? "the target"} in ${disease}:\n\n` +
       `1. Perturbation: CRISPR-Cas9 knockout plus an inducible shRNA knockdown across 3+ relevant cell lines, with a non-targeting sgRNA and a rescue (re-expression) arm as controls.\n` +
       `2. Readouts: proliferation/viability (CellTiter-Glo), clonogenic survival, and a pathway-specific functional assay. For a metabolic node, add Seahorse ECAR/OCR and targeted metabolomics.\n` +
