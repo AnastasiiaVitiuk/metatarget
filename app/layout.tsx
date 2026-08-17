@@ -14,9 +14,9 @@ const geistMono = Geist_Mono({
 })
 
 export const metadata: Metadata = {
-  title: "MetaTarget — Multi-Agent Drug Target Discovery",
+  title: "MetaClock — Biological Age Discovery Platform",
   description:
-    "An AI reasoning platform that traverses Reactome, KEGG, OpenTargets, UniProt, Human-GEM, PubMed and ChEMBL to rank, explain and visualize druggable targets.",
+    "Upload a DNA methylation cohort and calibrate biological age against chronological age, morbidity and mortality risk with a panel of validated epigenetic clocks — Horvath, Hannum, PhenoAge, GrimAge, DunedinPACE and Zhang — plus batch-effect diagnostics.",
   generator: "v0.app",
 }
 
