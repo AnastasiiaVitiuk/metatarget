@@ -1,5 +1,5 @@
-import { Workspace } from "@/components/workspace"
+import { AgingWorkspace } from "@/components/aging/aging-workspace"
 
 export default function Page() {
-  return <Workspace />
+  return <AgingWorkspace />
 }
